@@ -31,7 +31,7 @@ class ESSLConnection(Document):
             previous
             and any(
                 previous.get(field) != self.get(field)
-                for field in ("endpoint", "company", "source_timezone", "start_from")
+                for field in ("endpoint", "company", "source_timezone")
             )
             and (
                 frappe.db.exists("ESSL Device", {"connection": self.name})
@@ -41,6 +41,28 @@ class ESSLConnection(Document):
             frappe.throw(
                 "Create a new connection to change the source settings after enrolling devices or employee mappings."
             )
+        if previous and get_datetime(previous.start_from) != self.start_from:
+            device = frappe.qb.DocType("ESSL Device")
+            readers = (
+                frappe.qb.from_(device)
+                .select(device.name, device.enabled, device.fetched_through)
+                .where(device.connection == self.name)
+                .orderby(device.name)
+                .for_update()
+                .run(as_dict=True)
+            )
+            if any(reader.fetched_through for reader in readers) or (
+                readers
+                and frappe.db.exists(
+                    "ESSL Punch Receipt",
+                    {"device": ["in", [reader.name for reader in readers]]},
+                )
+            ):
+                frappe.throw(
+                    "Start From is locked after sync has processed a window or recorded a punch."
+                )
+            if any(reader.enabled for reader in readers):
+                frappe.throw("Disable the readers before changing Start From.")
         from essl_integration.matching import fields
 
         if self.employee_field not in fields():

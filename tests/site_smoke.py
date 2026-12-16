@@ -59,8 +59,26 @@ try:
     assert masters.upload(**args, selected=[0])[0]["reason"] == "Created"
     device = frappe.get_doc(sync.DEVICE, {"serial_number": "123", "connection": c.name})
     assert not device.enabled and device.company == co.name
+    c.start_from = "2024-12-31"
+    c.save()
+    assert frappe.utils.getdate(c.reload().start_from).isoformat() == "2024-12-31"
+    c.start_from = "2025-01-01"
+    c.save()
     device.enabled = 1
     device.save()
+
+    def assert_start_locked(message):
+        c.reload()
+        c.start_from = "2024-12-31"
+        try:
+            c.save()
+        except frappe.ValidationError as exc:
+            assert message in str(exc), exc
+        else:
+            raise AssertionError("Start From changed unexpectedly")
+        c.reload()
+
+    assert_start_locked("Disable the readers")
     start = datetime(2025, 1, 1)
     end = start + timedelta(hours=1)
     rows = [
@@ -214,6 +232,13 @@ try:
             assert sync.execute(device.name, "Scheduled")["error"] == "Refused"
     assert not frappe.db.get_value(c.doctype, c.name, "enabled")
     assert frappe.db.get_value(sync.DEVICE, device.name, "fetched_through") == fetched
+    device.reload()
+    device.enabled = 0
+    device.save()
+    assert_start_locked("Start From is locked")
+    print(
+        "PASS correcting the initial polling date before sync and protecting it after sync"
+    )
     print("PASS auth failure pauses polling and preserves fetch position")
     print("PASS custom identifier, cross-company hold, effective mapping and retry")
     print(
