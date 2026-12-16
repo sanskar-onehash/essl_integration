@@ -10,6 +10,10 @@ frappe.ui.form.on("ESSL Device", {
             fieldtype: "Datetime",
             label: __(frappe.unscrub(k)),
             reqd: 1,
+            description:
+              k === "end" && mode === "Preview"
+                ? __("Preview up to 48 hours in the device timezone.")
+                : undefined,
             default:
               k === "start"
                 ? date + " 00:00:00"

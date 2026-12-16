@@ -162,8 +162,9 @@ def execute(device, mode, start=None, end=None):
             end = min(until, cursor + timedelta(hours=1))
     else:
         start, end = get_datetime(start), get_datetime(end)
-        if start > end or end - start > timedelta(days=1) or end > until:
-            frappe.throw("Choose a past window of at most 24 hours.")
+        max_hours = 48 if mode == "Preview" else 24
+        if start > end or end - start > timedelta(hours=max_hours) or end > until:
+            frappe.throw(f"Choose a past window of at most {max_hours} hours.")
     run = record(
         RUN,
         device=d.name,
