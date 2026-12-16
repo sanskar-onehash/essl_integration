@@ -17,20 +17,37 @@ function esslUpload(list) {
           options: "ESSL Connection",
           reqd: 1,
         },
-        { fieldname: "file", fieldtype: "HTML" },
+        {
+          fieldname: "file",
+          label: __("eSSL export"),
+          fieldtype: "Attach",
+          reqd: 1,
+          options: {
+            as_dataurl: true,
+            disable_file_browser: true,
+            allow_web_link: false,
+            allow_google_drive: false,
+            allow_take_photo: false,
+            allow_toggle_private: false,
+            allow_toggle_optimize: false,
+            restrictions: {
+              allowed_file_types: [".xls", ".xlsx", ".csv", ".tsv"],
+              max_file_size: 6000001,
+              max_number_of_files: 1,
+            },
+            on_success(file) {
+              dialog.set_value("file", file.file_obj.name + "," + file.dataurl);
+            },
+          },
+        },
       ],
       primary_action_label: __("Match Fields"),
-      async primary_action({ connection }) {
-        const file = input.files[0];
-        if (!file || file.size > 6000000)
-          return frappe.msgprint(__("Select a file under 6 MB."));
-        const url = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-        const args = { master, connection, payload: url.split(",")[1] };
+      async primary_action({ connection, file }) {
+        const args = {
+          master,
+          connection,
+          payload: file.slice(file.lastIndexOf(",") + 1),
+        };
         const call = async (extra) =>
           (
             await frappe.call({
@@ -138,10 +155,6 @@ function esslUpload(list) {
       },
     });
     dialog.show();
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".xls,.xlsx,.csv,.tsv";
-    dialog.fields_dict.file.$wrapper.append(input);
   });
   list.page.add_inner_button(__("Download template"), () => {
     const device = list.doctype === "ESSL Device";
