@@ -160,6 +160,25 @@ try:
     ).decode()
     args = dict(connection=c.name, master="ESSL User Mapping", payload=payload)
     mapping = masters.upload(**args)["preset"]
+    duplicate = dict(
+        args,
+        payload=base64.b64encode(
+            f"DeviceCode,EmployeeCode\n0103,E-{tag}\n0104,E-{tag}\n".encode()
+        ).decode(),
+    )
+    assert all(
+        r["reason"] == "Employee appears on multiple rows"
+        for r in masters.upload(**duplicate, mapping=mapping)
+    )
+    try:
+        masters.upload(**duplicate, mapping=mapping, selected=[0, 1])
+    except frappe.ValidationError as exc:
+        assert "Select one row per Employee" in str(exc)
+    else:
+        raise AssertionError("Duplicate Employee selection was accepted")
+    assert not frappe.db.exists(
+        "ESSL User Mapping", {"connection": c.name, "employee": enroll.name}
+    )
     preview = masters.upload(**args, mapping=mapping)
     assert preview[0]["employee"] == enroll.name and preview[0]["reason"] == "Ready", (
         preview

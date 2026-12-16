@@ -135,6 +135,20 @@ def upload(
     results = []
     if apply:
         frappe.db.get_value(c.doctype, c.name, "name", for_update=True)
+    matches = {}
+    employee_counts = Counter()
+    if people:
+        for i, row in enumerate(rows):
+            source = row.get(mapping["employee_code"], "").strip()
+            if source and source not in matches:
+                matches[source] = employee(c, source, day, explicit=False)
+            target = overrides.get(str(i)) or matches.get(source)
+            if target and (not apply or i in selection):
+                employee_counts[target] += 1
+        if apply and any(count > 1 for count in employee_counts.values()):
+            frappe.throw(
+                "The same Employee is selected on multiple rows. Select one row per Employee."
+            )
     for i, row in enumerate(rows):
         code = row.get(mapping["code"], "").strip()
         label = row.get(mapping.get("label"), "").strip()
@@ -152,11 +166,7 @@ def upload(
             ):
                 reason = "Existing"
         else:
-            matched = (
-                employee(c, employee_code, day, explicit=False)
-                if employee_code
-                else None
-            )
+            matched = matches.get(employee_code)
             target = overrides.get(str(i)) or matched
             values.update(external_code=code, employee=target, valid_from=day)
             person = (
@@ -169,7 +179,9 @@ def upload(
                 if target
                 else None
             )
-            if matched and target != matched:
+            if employee_counts[target] > 1:
+                reason = "Employee appears on multiple rows"
+            elif matched and target != matched:
                 reason = "Conflict - Employee code matches another employee"
             elif not person:
                 reason = "Select employee"

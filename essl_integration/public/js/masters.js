@@ -48,15 +48,16 @@ function esslUpload(list) {
           connection,
           payload: file.slice(file.lastIndexOf(",") + 1),
         };
-        const call = async (extra) =>
+        const call = async (extra, message) =>
           (
             await frappe.call({
               method: "essl_integration.masters.upload",
               args: { ...args, ...extra },
               freeze: true,
+              freeze_message: message,
             })
           ).message;
-        const info = await call({});
+        const info = await call({}, __("Reading the eSSL export…"));
         dialog.hide();
         const people = master === "ESSL User Mapping";
         const labels = {
@@ -82,7 +83,10 @@ function esslUpload(list) {
           })),
           primary_action_label: __("Preview"),
           async primary_action(mapping) {
-            const rows = await call({ mapping });
+            const rows = await call(
+              { mapping },
+              __("Preparing the import preview…")
+            );
             match.hide();
             const preview = new frappe.ui.Dialog({
               title: __("Review master import"),
@@ -115,7 +119,7 @@ function esslUpload(list) {
                       fieldname: k,
                       label: labels[k],
                       fieldtype: "Data",
-                      columns: people && k === "label" ? 1 : 2,
+                      columns: people && k === "employee_code" ? 1 : 2,
                       read_only: 1,
                       in_list_view: 1,
                     })),
@@ -141,15 +145,39 @@ function esslUpload(list) {
               primary_action_label: __("Import selected"),
               async primary_action() {
                 const data = preview.fields_dict.rows.df.data;
-                const result = await call({
-                  mapping,
-                  selected: data.filter((r) => r.include).map((r) => r.index),
-                  overrides: Object.fromEntries(
-                    data
-                      .filter((r) => r.employee)
-                      .map((r) => [r.index, r.employee])
-                  ),
-                });
+                const chosen = data.filter((r) => r.include);
+                if (people) {
+                  const firstRow = new Map();
+                  for (const row of chosen) {
+                    if (!row.employee) continue;
+                    if (firstRow.has(row.employee)) {
+                      frappe.msgprint(
+                        __(
+                          "Rows {0} and {1} both select Employee {2}. Select one row per Employee.",
+                          [
+                            firstRow.get(row.employee),
+                            row.index + 1,
+                            frappe.utils.escape_html(row.employee),
+                          ]
+                        )
+                      );
+                      return;
+                    }
+                    firstRow.set(row.employee, row.index + 1);
+                  }
+                }
+                const result = await call(
+                  {
+                    mapping,
+                    selected: chosen.map((r) => r.index),
+                    overrides: Object.fromEntries(
+                      data
+                        .filter((r) => r.employee)
+                        .map((r) => [r.index, r.employee])
+                    ),
+                  },
+                  __("Importing selected rows… Please keep this dialog open.")
+                );
                 const counts = {};
                 for (const r of result)
                   counts[r.reason] = (counts[r.reason] || 0) + 1;
