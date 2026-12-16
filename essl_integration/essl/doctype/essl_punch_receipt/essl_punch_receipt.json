@@ -1,0 +1,109 @@
+{
+ "doctype": "DocType",
+ "name": "ESSL Punch Receipt",
+ "module": "ESSL",
+ "engine": "InnoDB",
+ "field_order": [
+  "device",
+  "source_code",
+  "punch_time",
+  "direction",
+  "state",
+  "employee",
+  "checkin",
+  "message",
+  "company",
+  "source_time"
+ ],
+ "fields": [
+  {
+   "fieldname": "device",
+   "label": "Device",
+   "fieldtype": "Link",
+   "options": "ESSL Device",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "source_code",
+   "label": "Source Code",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "punch_time",
+   "label": "Punch Time",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "direction",
+   "label": "Direction",
+   "fieldtype": "Select",
+   "options": "\nIN\nOUT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Select",
+   "options": "Pending\nImported\nNeeds Review\nAlready Present",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "employee",
+   "label": "Employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin",
+   "label": "Checkin",
+   "fieldtype": "Link",
+   "options": "Employee Checkin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message",
+   "label": "Message",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "fetch_from": "device.company",
+   "search_index": 1
+  },
+  {
+   "fieldname": "source_time",
+   "fieldtype": "Datetime",
+   "label": "Device time",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  },
+  {
+   "role": "ESSL Manager",
+   "read": 1
+  },
+  {
+   "role": "ESSL Operator",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

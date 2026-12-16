@@ -1,0 +1,43 @@
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import frappe
+from frappe.model.document import Document
+from frappe.utils import get_datetime
+
+from essl_integration.soap import validate_endpoint
+
+
+class ESSLConnection(Document):
+    def validate(self):
+        self.endpoint = (self.endpoint or "").strip()
+        self.username = (self.username or "").strip()
+        self.source_timezone = (self.source_timezone or "").strip()
+        try:
+            validate_endpoint(self.endpoint, self.allow_private_http)
+            if not self.source_timezone:
+                raise ValueError("Enter the eSSL source timezone.")
+            ZoneInfo(self.source_timezone)
+        except (ValueError, ZoneInfoNotFoundError) as exc:
+            frappe.throw(str(exc))
+        if not 1 <= self.poll_minutes <= 60 or not 0 <= self.overlap_minutes <= 60:
+            frappe.throw("Polling must be 1 to 60 minutes and overlap 0 to 60 minutes.")
+        self.start_from = get_datetime(self.start_from)
+        previous = self.get_doc_before_save()
+        if (
+            previous
+            and any(
+                previous.get(field) != self.get(field)
+                for field in ("endpoint", "company", "source_timezone", "start_from")
+            )
+            and (
+                frappe.db.exists("ESSL Device", {"connection": self.name})
+                or frappe.db.exists("ESSL User Mapping", {"connection": self.name})
+            )
+        ):
+            frappe.throw(
+                "Create a new connection to change the source settings after enrolling devices or employee mappings."
+            )
+        from essl_integration.matching import fields
+
+        if self.employee_field not in fields():
+            frappe.throw("Select an existing, visible Employee identifier field.")

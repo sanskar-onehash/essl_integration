@@ -1,0 +1,147 @@
+{
+ "doctype": "DocType",
+ "name": "ESSL Connection",
+ "module": "ESSL",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_name",
+  "company",
+  "endpoint",
+  "username",
+  "password",
+  "source_timezone",
+  "start_from",
+  "poll_minutes",
+  "overlap_minutes",
+  "allow_private_http",
+  "enabled",
+  "employee_field",
+  "ignore_case",
+  "alert_user",
+  "backlog_minutes"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_name",
+   "label": "Connection Name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "endpoint",
+   "label": "Endpoint",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "username",
+   "label": "Username",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "password",
+   "label": "Password",
+   "fieldtype": "Password",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source_timezone",
+   "label": "Source Timezone",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "description": "IANA timezone, for example Asia/Kolkata."
+  },
+  {
+   "fieldname": "start_from",
+   "label": "Start From",
+   "fieldtype": "Datetime",
+   "reqd": 1,
+   "description": "First eligible punch, entered in the source device timezone."
+  },
+  {
+   "fieldname": "poll_minutes",
+   "label": "Poll Minutes",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "default": 1
+  },
+  {
+   "fieldname": "overlap_minutes",
+   "label": "Overlap Minutes",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "default": 10
+  },
+  {
+   "fieldname": "allow_private_http",
+   "label": "Allow Private Http",
+   "fieldtype": "Check",
+   "default": 0,
+   "description": "For an approved private route only."
+  },
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": 0,
+   "search_index": 1
+  },
+  {
+   "fieldname": "employee_field",
+   "fieldtype": "Autocomplete",
+   "label": "Employee match field",
+   "default": "name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ignore_case",
+   "fieldtype": "Check",
+   "label": "Ignore case when matching employee codes"
+  },
+  {
+   "fieldname": "alert_user",
+   "fieldtype": "Link",
+   "label": "Notify user",
+   "options": "User"
+  },
+  {
+   "fieldname": "backlog_minutes",
+   "label": "Alert after backlog age (minutes)",
+   "fieldtype": "Int",
+   "default": 60
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "ESSL Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "ESSL Operator",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "field:connection_name",
+ "title_field": "connection_name",
+ "track_changes": 1
+}

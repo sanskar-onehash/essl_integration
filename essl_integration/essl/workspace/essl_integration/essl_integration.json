@@ -1,0 +1,55 @@
+{
+ "doctype": "Workspace",
+ "name": "eSSL Integration",
+ "label": "eSSL Integration",
+ "title": "eSSL Integration",
+ "module": "ESSL",
+ "public": 1,
+ "app": "essl_integration",
+ "icon": "integration",
+ "shortcuts": [
+  {
+   "type": "DocType",
+   "link_to": "ESSL Connection",
+   "label": "ESSL Connection"
+  },
+  {
+   "type": "DocType",
+   "link_to": "ESSL Device",
+   "label": "ESSL Device"
+  },
+  {
+   "type": "DocType",
+   "link_to": "ESSL Punch Receipt",
+   "label": "ESSL Punch Receipt"
+  },
+  {
+   "type": "DocType",
+   "link_to": "ESSL Sync Run",
+   "label": "ESSL Sync Run"
+  },
+  {
+   "type": "DocType",
+   "link_to": "ESSL User Mapping",
+   "label": "ESSL User Mapping"
+  },
+  {
+   "type": "DocType",
+   "link_to": "ESSL Punch Receipt",
+   "label": "Punches Needing Review",
+   "stats_filter": "[[\"ESSL Punch Receipt\", \"state\", \"=\", \"Needs Review\"]]"
+  }
+ ],
+ "content": "[{\"id\": \"review\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Punches Needing Review\", \"col\": 4}}, {\"id\": \"essl0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ESSL Connection\", \"col\": 4}}, {\"id\": \"essl1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ESSL Device\", \"col\": 4}}, {\"id\": \"essl2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ESSL Punch Receipt\", \"col\": 4}}, {\"id\": \"essl3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ESSL Sync Run\", \"col\": 4}}, {\"id\": \"essl4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"ESSL User Mapping\", \"col\": 4}}]",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "ESSL Manager"
+  },
+  {
+   "role": "ESSL Operator"
+  }
+ ]
+}

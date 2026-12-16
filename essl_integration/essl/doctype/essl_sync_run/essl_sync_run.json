@@ -1,0 +1,136 @@
+{
+ "doctype": "DocType",
+ "name": "ESSL Sync Run",
+ "module": "ESSL",
+ "engine": "InnoDB",
+ "field_order": [
+  "device",
+  "mode",
+  "state",
+  "window_start",
+  "window_end",
+  "fetched",
+  "new_receipts",
+  "matched",
+  "unmatched",
+  "already_imported",
+  "imported",
+  "needs_review",
+  "message",
+  "company"
+ ],
+ "fields": [
+  {
+   "fieldname": "device",
+   "label": "Device",
+   "fieldtype": "Link",
+   "options": "ESSL Device",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "mode",
+   "label": "Mode",
+   "fieldtype": "Select",
+   "options": "Test\nPreview\nBackfill\nScheduled\nRetry\nReconcile\nMaster Import",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Select",
+   "options": "Running\nSucceeded\nFailed",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "window_start",
+   "label": "Window Start",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "window_end",
+   "label": "Window End",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fetched",
+   "label": "Fetched",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_receipts",
+   "label": "New Receipts",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "matched",
+   "label": "Matched",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unmatched",
+   "label": "Unmatched",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "already_imported",
+   "label": "Already Imported",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "imported",
+   "label": "Imported",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "needs_review",
+   "label": "Needs Review",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message",
+   "label": "Message",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "fetch_from": "device.company",
+   "search_index": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  },
+  {
+   "role": "ESSL Manager",
+   "read": 1
+  },
+  {
+   "role": "ESSL Operator",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "hash"
+}

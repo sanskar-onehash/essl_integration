@@ -1,0 +1,133 @@
+{
+ "doctype": "DocType",
+ "name": "ESSL Device",
+ "module": "ESSL",
+ "engine": "InnoDB",
+ "field_order": [
+  "connection",
+  "serial_number",
+  "device_label",
+  "enabled",
+  "fetched_through",
+  "next_poll_at",
+  "company",
+  "last_success",
+  "last_punch",
+  "reconciled_on",
+  "failures",
+  "health_state",
+  "source_identity"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection",
+   "label": "Connection",
+   "fieldtype": "Link",
+   "options": "ESSL Connection",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "serial_number",
+   "label": "Serial Number",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "device_label",
+   "label": "Device Label",
+   "fieldtype": "Data",
+   "reqd": 1
+  },
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": 0,
+   "search_index": 1
+  },
+  {
+   "fieldname": "fetched_through",
+   "label": "Fetched Through",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_poll_at",
+   "label": "Next Poll At",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "fetch_from": "connection.company",
+   "search_index": 1
+  },
+  {
+   "fieldname": "last_success",
+   "fieldtype": "Datetime",
+   "label": "Last Success",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_punch",
+   "fieldtype": "Datetime",
+   "label": "Last Punch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciled_on",
+   "fieldtype": "Datetime",
+   "label": "Reconciled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "failures",
+   "fieldtype": "Int",
+   "label": "Consecutive failures",
+   "read_only": 1
+  },
+  {
+   "fieldname": "health_state",
+   "label": "Health alert",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_identity",
+   "fieldtype": "Data",
+   "label": "Source reader identity",
+   "hidden": 1,
+   "read_only": 1,
+   "unique": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "ESSL Manager",
+   "read": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "ESSL Operator",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "device_label",
+ "track_changes": 1
+}
