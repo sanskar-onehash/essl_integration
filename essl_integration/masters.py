@@ -65,6 +65,29 @@ def identifiers():
     return fields()
 
 
+@frappe.whitelist()
+def connection_options():
+    from collections import Counter
+    from frappe.utils.momentjs import get_all_timezones
+
+    frappe.has_permission("ESSL Connection", throw=True)
+    meta = frappe.get_meta("Employee")
+    options = [
+        {
+            "value": name,
+            "label": frappe._(
+                "Employee ID" if name == "name" else meta.get_field(name).label
+            ),
+        }
+        for name in fields()
+    ]
+    counts = Counter(option["label"] for option in options)
+    for option in options:
+        if counts[option["label"]] > 1:
+            option["label"] += " (" + option["value"] + ")"
+    return {"employee_fields": options, "timezones": get_all_timezones()}
+
+
 @frappe.whitelist(methods=["POST"])
 def upload(
     connection,

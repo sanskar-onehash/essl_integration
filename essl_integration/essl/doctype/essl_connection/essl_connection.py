@@ -8,6 +8,10 @@ from essl_integration.soap import validate_endpoint
 
 
 class ESSLConnection(Document):
+    def before_validate(self):
+        if self.is_new() and not self.employee_field:
+            self.employee_field = "name"
+
     def validate(self):
         self.endpoint = (self.endpoint or "").strip()
         self.username = (self.username or "").strip()

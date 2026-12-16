@@ -4,29 +4,37 @@
  "module": "ESSL",
  "engine": "InnoDB",
  "field_order": [
-  "connection",
-  "serial_number",
+  "reader_details_section",
   "device_label",
-  "enabled",
-  "fetched_through",
-  "next_poll_at",
+  "serial_number",
+  "reader_details_column_2",
+  "connection",
   "company",
+  "enabled",
+  "sync_activity_section",
   "last_success",
+  "fetched_through",
+  "sync_activity_column_2",
   "last_punch",
-  "reconciled_on",
-  "failures",
+  "next_poll_at",
+  "device_health_section",
   "health_state",
+  "failures",
+  "device_health_column_2",
+  "reconciled_on",
   "source_identity"
  ],
  "fields": [
   {
-   "fieldname": "connection",
-   "label": "Connection",
-   "fieldtype": "Link",
-   "options": "ESSL Connection",
-   "reqd": 1,
-   "in_list_view": 1,
-   "search_index": 1
+   "fieldname": "reader_details_section",
+   "fieldtype": "Section Break",
+   "label": "Reader details"
+  },
+  {
+   "fieldname": "device_label",
+   "label": "Device Label",
+   "fieldtype": "Data",
+   "reqd": 1
   },
   {
    "fieldname": "serial_number",
@@ -36,29 +44,17 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "device_label",
-   "label": "Device Label",
-   "fieldtype": "Data",
-   "reqd": 1
+   "fieldname": "reader_details_column_2",
+   "fieldtype": "Column Break"
   },
   {
-   "fieldname": "enabled",
-   "label": "Enabled",
-   "fieldtype": "Check",
-   "default": 0,
+   "fieldname": "connection",
+   "label": "Connection",
+   "fieldtype": "Link",
+   "options": "ESSL Connection",
+   "reqd": 1,
+   "in_list_view": 1,
    "search_index": 1
-  },
-  {
-   "fieldname": "fetched_through",
-   "label": "Fetched Through",
-   "fieldtype": "Datetime",
-   "read_only": 1
-  },
-  {
-   "fieldname": "next_poll_at",
-   "label": "Next Poll At",
-   "fieldtype": "Datetime",
-   "read_only": 1
   },
   {
    "fieldname": "company",
@@ -70,10 +66,32 @@
    "search_index": 1
   },
   {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": 0,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sync_activity_section",
+   "fieldtype": "Section Break",
+   "label": "Sync activity"
+  },
+  {
    "fieldname": "last_success",
    "fieldtype": "Datetime",
    "label": "Last Success",
    "read_only": 1
+  },
+  {
+   "fieldname": "fetched_through",
+   "label": "Fetched Through",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sync_activity_column_2",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "last_punch",
@@ -82,9 +100,20 @@
    "read_only": 1
   },
   {
-   "fieldname": "reconciled_on",
+   "fieldname": "next_poll_at",
+   "label": "Next Poll At",
    "fieldtype": "Datetime",
-   "label": "Reconciled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "device_health_section",
+   "fieldtype": "Section Break",
+   "label": "Device health"
+  },
+  {
+   "fieldname": "health_state",
+   "label": "Health alert",
+   "fieldtype": "Data",
    "read_only": 1
   },
   {
@@ -94,9 +123,13 @@
    "read_only": 1
   },
   {
-   "fieldname": "health_state",
-   "label": "Health alert",
-   "fieldtype": "Data",
+   "fieldname": "device_health_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reconciled_on",
+   "fieldtype": "Datetime",
+   "label": "Reconciled On",
    "read_only": 1
   },
   {

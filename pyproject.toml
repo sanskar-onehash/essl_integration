@@ -1,6 +1,6 @@
 [project]
 name = "essl_integration"
-version = "0.1.0"
+version = "0.1.1"
 description = "Synchronize eSSL eTimeTrackLite punches into HRMS Employee Checkin"
 requires-python = ">=3.10"
 dependencies = []

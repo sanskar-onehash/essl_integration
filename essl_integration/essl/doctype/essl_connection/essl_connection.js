@@ -1,18 +1,29 @@
 frappe.ui.form.on("ESSL Connection", {
-  async refresh(frm) {
-    if (
-      !["System Manager", "ESSL Manager"].some((r) =>
-        frappe.user_roles.includes(r)
-      )
-    )
-      return;
-    const { message } = await frappe.call(
-      "essl_integration.masters.identifiers"
+  async onload(frm) {
+    const { employee_fields, timezones } = await frappe.xcall(
+      "essl_integration.masters.connection_options"
     );
-    frm.fields_dict.employee_field.set_data?.(message);
+    const current = frm.doc.employee_field;
+    const options = employee_fields.map(({ value, label }) => ({
+      value,
+      label: frappe.utils.escape_html(label),
+    }));
+    if (current && !options.some((option) => option.value === current)) {
+      options.push({
+        value: current,
+        label: __("Unavailable field ({0})", [
+          frappe.utils.escape_html(current),
+        ]),
+      });
+    }
+    const zones = [...timezones];
+    if (frm.doc.source_timezone && !zones.includes(frm.doc.source_timezone))
+      zones.push(frm.doc.source_timezone);
+    frm.set_df_property("source_timezone", "options", ["", ...zones]);
+    frm.set_df_property("employee_field", "options", ["", ...options]);
+    if (frm.is_new() && !current) await frm.set_value("employee_field", "name");
   },
-});
-frappe.ui.form.on("ESSL Connection", {
+
   refresh(frm) {
     if (frm.is_new()) return;
     frm.add_custom_button(__("Test Connection"), () =>

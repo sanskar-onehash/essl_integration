@@ -4,30 +4,34 @@
  "module": "ESSL",
  "engine": "InnoDB",
  "field_order": [
-  "device",
+  "run_summary_section",
   "mode",
   "state",
+  "run_summary_column_2",
+  "device",
+  "company",
+  "fetch_window_section",
   "window_start",
+  "fetch_window_column_2",
   "window_end",
+  "processing_counts_section",
   "fetched",
   "new_receipts",
+  "processing_counts_column_2",
   "matched",
   "unmatched",
-  "already_imported",
+  "processing_counts_column_3",
   "imported",
+  "already_imported",
   "needs_review",
-  "message",
-  "company"
+  "run_message_section",
+  "message"
  ],
  "fields": [
   {
-   "fieldname": "device",
-   "label": "Device",
-   "fieldtype": "Link",
-   "options": "ESSL Device",
-   "read_only": 1,
-   "in_list_view": 1,
-   "search_index": 1
+   "fieldname": "run_summary_section",
+   "fieldtype": "Section Break",
+   "label": "Run summary"
   },
   {
    "fieldname": "mode",
@@ -47,16 +51,52 @@
    "search_index": 1
   },
   {
+   "fieldname": "run_summary_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "device",
+   "label": "Device",
+   "fieldtype": "Link",
+   "options": "ESSL Device",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "fetch_from": "device.company",
+   "search_index": 1
+  },
+  {
+   "fieldname": "fetch_window_section",
+   "fieldtype": "Section Break",
+   "label": "Fetch window"
+  },
+  {
    "fieldname": "window_start",
    "label": "Window Start",
    "fieldtype": "Datetime",
    "read_only": 1
   },
   {
+   "fieldname": "fetch_window_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "window_end",
    "label": "Window End",
    "fieldtype": "Datetime",
    "read_only": 1
+  },
+  {
+   "fieldname": "processing_counts_section",
+   "fieldtype": "Section Break",
+   "label": "Processing counts"
   },
   {
    "fieldname": "fetched",
@@ -71,6 +111,10 @@
    "read_only": 1
   },
   {
+   "fieldname": "processing_counts_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "matched",
    "label": "Matched",
    "fieldtype": "Int",
@@ -83,14 +127,18 @@
    "read_only": 1
   },
   {
-   "fieldname": "already_imported",
-   "label": "Already Imported",
-   "fieldtype": "Int",
-   "read_only": 1
+   "fieldname": "processing_counts_column_3",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "imported",
    "label": "Imported",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "already_imported",
+   "label": "Already Imported",
    "fieldtype": "Int",
    "read_only": 1
   },
@@ -101,19 +149,15 @@
    "read_only": 1
   },
   {
+   "fieldname": "run_message_section",
+   "fieldtype": "Section Break",
+   "label": "Run message"
+  },
+  {
    "fieldname": "message",
    "label": "Message",
    "fieldtype": "Small Text",
    "read_only": 1
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company",
-   "read_only": 1,
-   "fetch_from": "device.company",
-   "search_index": 1
   }
  ],
  "permissions": [

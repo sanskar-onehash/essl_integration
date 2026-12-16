@@ -4,18 +4,62 @@
  "module": "ESSL",
  "engine": "InnoDB",
  "field_order": [
-  "device",
-  "source_code",
-  "punch_time",
-  "direction",
+  "processing_result_section",
   "state",
+  "processing_result_column_2",
   "employee",
   "checkin",
-  "message",
+  "source_punch_section",
+  "device",
+  "source_code",
+  "source_punch_column_2",
   "company",
-  "source_time"
+  "direction",
+  "punch_timestamps_section",
+  "source_time",
+  "punch_timestamps_column_2",
+  "punch_time",
+  "processing_message_section",
+  "message"
  ],
  "fields": [
+  {
+   "fieldname": "processing_result_section",
+   "fieldtype": "Section Break",
+   "label": "Processing result"
+  },
+  {
+   "fieldname": "state",
+   "label": "State",
+   "fieldtype": "Select",
+   "options": "Pending\nImported\nNeeds Review\nAlready Present",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "processing_result_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "employee",
+   "label": "Employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin",
+   "label": "Checkin",
+   "fieldtype": "Link",
+   "options": "Employee Checkin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_punch_section",
+   "fieldtype": "Section Break",
+   "label": "Source punch"
+  },
   {
    "fieldname": "device",
    "label": "Device",
@@ -33,46 +77,8 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "punch_time",
-   "label": "Punch Time",
-   "fieldtype": "Datetime",
-   "read_only": 1
-  },
-  {
-   "fieldname": "direction",
-   "label": "Direction",
-   "fieldtype": "Select",
-   "options": "\nIN\nOUT",
-   "read_only": 1
-  },
-  {
-   "fieldname": "state",
-   "label": "State",
-   "fieldtype": "Select",
-   "options": "Pending\nImported\nNeeds Review\nAlready Present",
-   "read_only": 1,
-   "in_list_view": 1,
-   "search_index": 1
-  },
-  {
-   "fieldname": "employee",
-   "label": "Employee",
-   "fieldtype": "Link",
-   "options": "Employee",
-   "read_only": 1
-  },
-  {
-   "fieldname": "checkin",
-   "label": "Checkin",
-   "fieldtype": "Link",
-   "options": "Employee Checkin",
-   "read_only": 1
-  },
-  {
-   "fieldname": "message",
-   "label": "Message",
-   "fieldtype": "Small Text",
-   "read_only": 1
+   "fieldname": "source_punch_column_2",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "company",
@@ -84,9 +90,42 @@
    "search_index": 1
   },
   {
+   "fieldname": "direction",
+   "label": "Direction",
+   "fieldtype": "Select",
+   "options": "\nIN\nOUT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "punch_timestamps_section",
+   "fieldtype": "Section Break",
+   "label": "Punch timestamps"
+  },
+  {
    "fieldname": "source_time",
    "fieldtype": "Datetime",
-   "label": "Device time",
+   "label": "Punch time (device timezone)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "punch_timestamps_column_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "punch_time",
+   "label": "Punch time (site timezone)",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "processing_message_section",
+   "fieldtype": "Section Break",
+   "label": "Processing message"
+  },
+  {
+   "fieldname": "message",
+   "label": "Message",
+   "fieldtype": "Small Text",
    "read_only": 1
   }
  ],
