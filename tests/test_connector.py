@@ -35,6 +35,25 @@ class ConnectorTests(unittest.TestCase):
             with self.assertRaises(soap.SoapError):
                 soap.parse_response(raw)
 
+    def test_blank_transaction_result(self):
+        empty = response("")
+        for raw, message in (
+            (empty, "punch data field is empty"),
+            (response("", "a001\t2025-02-01 09:00:00"), "without a confirmed count"),
+            (
+                empty.replace(b"<strDataList></strDataList>", b""),
+                "punch data field is missing",
+            ),
+            (
+                empty.replace(
+                    b"<GetTransactionsLogResult></GetTransactionsLogResult>", b""
+                ),
+                "missing the transaction result",
+            ),
+        ):
+            with self.assertRaisesRegex(soap.SoapError, message):
+                soap.parse_response(raw)
+
     def test_timezone(self):
         self.assertEqual(
             convert_timezone(datetime(2025, 1, 1, 5, 30), "Asia/Kolkata", "UTC"),

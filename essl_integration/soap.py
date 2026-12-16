@@ -102,7 +102,21 @@ def parse_response(raw):
     response = root.find(f"./{{{SOAP}}}Body/{{{ESSL}}}GetTransactionsLogResponse")
     if response is None:
         raise SoapError("Expected an eSSL GetTransactionsLog SOAP response.")
-    result = response.findtext(f"{{{ESSL}}}GetTransactionsLogResult", "").strip()
+    result = response.findtext(f"{{{ESSL}}}GetTransactionsLogResult")
+    if result is None:
+        raise SoapError("The eSSL response is missing the transaction result field.")
+    result = result.strip()
+    data = response.findtext(f"{{{ESSL}}}strDataList")
+    if not result:
+        if data is None:
+            detail = "the punch data field is missing"
+        elif data.strip():
+            detail = "punch data was returned without a confirmed count"
+        else:
+            detail = "the punch data field is empty"
+        raise SoapError(
+            f"eSSL returned a blank transaction result and {detail}. The fetch position was preserved."
+        )
     if result.casefold() in {
         "unathorised user",
         "unauthorised user",
@@ -118,7 +132,7 @@ def parse_response(raw):
         )
 
     rows = []
-    for line in response.findtext(f"{{{ESSL}}}strDataList", "").splitlines():
+    for line in (data or "").splitlines():
         if not line.strip():
             continue
         fields = line.split("\t")
