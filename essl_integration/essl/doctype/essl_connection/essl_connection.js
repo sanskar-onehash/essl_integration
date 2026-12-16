@@ -19,8 +19,9 @@ frappe.ui.form.on("ESSL Connection", {
     const zones = [...timezones];
     if (frm.doc.source_timezone && !zones.includes(frm.doc.source_timezone))
       zones.push(frm.doc.source_timezone);
-    frm.set_df_property("source_timezone", "options", ["", ...zones]);
-    frm.set_df_property("employee_field", "options", ["", ...options]);
+    frm.fields_dict.source_timezone.set_data(zones);
+    frm.fields_dict.employee_field.set_data(options);
+    frm.refresh_field("employee_field");
     if (frm.is_new() && !current) await frm.set_value("employee_field", "name");
   },
 

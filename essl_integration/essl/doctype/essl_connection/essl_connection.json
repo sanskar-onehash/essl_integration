@@ -105,7 +105,7 @@
   },
   {
    "fieldname": "employee_field",
-   "fieldtype": "Select",
+   "fieldtype": "Autocomplete",
    "label": "Employee match field",
    "reqd": 1,
    "description": "Employee identifier compared with the person code on each punch."
@@ -127,7 +127,7 @@
   {
    "fieldname": "source_timezone",
    "label": "Source Timezone",
-   "fieldtype": "Select",
+   "fieldtype": "Autocomplete",
    "reqd": 1,
    "description": "Timezone used by the eSSL device for punch timestamps."
   },
