@@ -72,7 +72,8 @@
    "label": "Service URL",
    "fieldtype": "Data",
    "reqd": 1,
-   "description": "Full eSSL Web API address ending in /iclock/WebAPIService.asmx. Omit ?WSDL."
+   "description": "Enter the eSSL server name or IP and HTTPS port. For example, https://attendance.example.com:8443/iclock/WebAPIService.asmx. Omit ?WSDL.",
+   "placeholder": "https://attendance.example.com:8443/iclock/WebAPIService.asmx"
   },
   {
    "fieldname": "allow_private_http",

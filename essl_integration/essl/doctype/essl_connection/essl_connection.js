@@ -25,6 +25,11 @@ frappe.ui.form.on("ESSL Connection", {
   },
 
   refresh(frm) {
+    // Set the template as plain input text so the angle brackets survive metadata sanitization.
+    frm.fields_dict.endpoint.$input?.attr(
+      "placeholder",
+      "https://<server-name-or-ip>:<port>/iclock/WebAPIService.asmx"
+    );
     if (frm.is_new()) return;
     frm.add_custom_button(__("Test Connection"), () =>
       frappe.prompt(
