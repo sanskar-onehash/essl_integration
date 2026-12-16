@@ -54,16 +54,16 @@ class ESSLUserMapping(Document):
         self.company = company
 
     def after_insert(self):
-        """A manual resolution also enrolls the person's source ID in OneHash."""
+        self.enroll_device_code()
+
+    def enroll_device_code(self):
         from essl_integration.matching import employee
 
         connection = frappe.get_doc("ESSL Connection", self.connection)
         suggested = employee(
             connection, self.external_code, self.valid_from, explicit=False
         )
-        if suggested == self.employee:
-            return
-        if suggested:
+        if suggested and suggested != self.employee:
             frappe.throw(
                 "This code already matches another active Employee. Reconcile the identifier first."
             )

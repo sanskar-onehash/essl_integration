@@ -125,12 +125,18 @@ try:
         frappe.db.get_value("Employee", emp.name, "attendance_device_id")
         == "unknown" + tag
     )
-    data = base64.b64encode(b"DeviceCode,EmployeeName\nother,Sample\n").decode()
+    data = base64.b64encode(
+        b"DeviceCode,EmployeeCode,EmployeeName\nother,0007,Sample\n"
+    ).decode()
     result = masters.upload(
         c.name,
         "ESSL User Mapping",
         data,
-        {"code": "DeviceCode", "label": "EmployeeName"},
+        {
+            "code": "DeviceCode",
+            "employee_code": "EmployeeCode",
+            "label": "EmployeeName",
+        },
         selected=[0],
         overrides={"0": emp.name},
     )
@@ -138,6 +144,47 @@ try:
     assert not frappe.db.exists(
         "ESSL User Mapping", {"connection": c.name, "external_code": "other"}
     )
+    enroll = doc(
+        "Employee",
+        first_name="Fixture",
+        company=co.name,
+        date_of_birth="1990-01-01",
+        date_of_joining="2021-01-01",
+        gender="Female",
+        status="Active",
+        custom_fixture_code="E-" + tag,
+    )
+    device_code = "0103"
+    payload = base64.b64encode(
+        f"DeviceCode,EmployeeCode\n{device_code},E-{tag}\n".encode()
+    ).decode()
+    args = dict(connection=c.name, master="ESSL User Mapping", payload=payload)
+    mapping = masters.upload(**args)["preset"]
+    preview = masters.upload(**args, mapping=mapping)
+    assert preview[0]["employee"] == enroll.name and preview[0]["reason"] == "Ready", (
+        preview
+    )
+    assert not frappe.db.get_value("Employee", enroll.name, "attendance_device_id")
+    assert (
+        masters.upload(**args, mapping=mapping, selected=[0])[0]["reason"] == "Created"
+    )
+    assert (
+        frappe.db.get_value("Employee", enroll.name, "attendance_device_id")
+        == device_code
+    )
+    assert employee(c, device_code, start) == enroll.name
+    assert (
+        masters.upload(**args, mapping=mapping, selected=[0])[0]["reason"] == "Existing"
+    )
+    frappe.db.set_value("Employee", enroll.name, "attendance_device_id", None)
+    assert (
+        masters.upload(**args, mapping=mapping, selected=[0])[0]["reason"] == "Updated"
+    )
+    assert (
+        frappe.db.get_value("Employee", enroll.name, "attendance_device_id")
+        == device_code
+    )
+    print("PASS separate workbook identifiers, preview, enrollment, replay and repair")
     assert sync.retry(receipt) == "Already Present"
     fetched = frappe.db.get_value(sync.DEVICE, device.name, "fetched_through")
     with patch.object(

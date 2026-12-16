@@ -58,17 +58,24 @@ function esslUpload(list) {
           ).message;
         const info = await call({});
         dialog.hide();
+        const people = master === "ESSL User Mapping";
+        const labels = {
+          employee_code: __("Employee code"),
+          code: people ? __("Device code") : __("Serial number"),
+          label: __("Display name"),
+          reason: __("Reason"),
+        };
         const match = new frappe.ui.Dialog({
           title: __("Match Fields"),
-          fields: ["code", "label"].map((k) => ({
+          fields: Object.keys(info.preset).map((k) => ({
             fieldname: k,
-            label: k === "code" ? __("Source code") : __("Display name"),
+            label: labels[k],
             fieldtype: "Select",
             options: ["", ...info.headers],
             default: info.headers.includes(info.preset[k])
               ? info.preset[k]
               : "",
-            reqd: k === "code",
+            reqd: k !== "label",
             description: frappe.utils.escape_html(
               info.sample[info.preset[k]] || ""
             ),
@@ -82,7 +89,7 @@ function esslUpload(list) {
               description:
                 master === "ESSL User Mapping"
                   ? __(
-                      "Manually resolving a missing match sets the selected Employee’s Attendance Device ID to the eSSL person code."
+                      "Employee code matches the Employee using the connection’s match field. Importing writes Device code to Attendance Device ID. Choose an Employee for any unmatched row you want to import."
                     )
                   : "",
               size: "extra-large",
@@ -101,26 +108,33 @@ function esslUpload(list) {
                       fieldname: "include",
                       label: __("Import"),
                       fieldtype: "Check",
+                      columns: 1,
                       in_list_view: 1,
                     },
-                    ...["code", "label", "reason"].map((k) => ({
+                    ...[...Object.keys(info.preset), "reason"].map((k) => ({
                       fieldname: k,
-                      label: __(frappe.unscrub(k)),
+                      label: labels[k],
                       fieldtype: "Data",
+                      columns: people && k === "label" ? 1 : 2,
                       read_only: 1,
                       in_list_view: 1,
                     })),
-                    {
-                      fieldname: "employee",
-                      label: __("Employee"),
-                      fieldtype: "Link",
-                      options: "Employee",
-                      get_query: () => ({
-                        query: "essl_integration.masters.candidates",
-                        filters: { connection },
-                      }),
-                      in_list_view: master === "ESSL User Mapping",
-                    },
+                    ...(people
+                      ? [
+                          {
+                            fieldname: "employee",
+                            label: __("Employee"),
+                            fieldtype: "Link",
+                            options: "Employee",
+                            get_query: () => ({
+                              query: "essl_integration.masters.candidates",
+                              filters: { connection },
+                            }),
+                            columns: 2,
+                            in_list_view: 1,
+                          },
+                        ]
+                      : []),
                   ],
                 },
               ],

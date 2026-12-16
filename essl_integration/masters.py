@@ -12,7 +12,11 @@ from .matching import employee, fields
 
 PRESETS = {
     "ESSL Device": {"code": "SerialNumber", "label": "DeviceSName"},
-    "ESSL User Mapping": {"code": "DeviceCode", "label": "EmployeeName"},
+    "ESSL User Mapping": {
+        "employee_code": "EmployeeCode",
+        "code": "DeviceCode",
+        "label": "EmployeeName",
+    },
 }
 
 
@@ -113,21 +117,33 @@ def upload(
     mapping = frappe.parse_json(mapping)
     if mapping.get("code") not in headers:
         frappe.throw("Select a code column.")
+    people = master == "ESSL User Mapping"
+    if people and (
+        mapping.get("employee_code") not in headers
+        or mapping["employee_code"] == mapping["code"]
+    ):
+        frappe.throw("Select separate Employee code and Device code columns.")
     apply = selected is not None
     selection = set(frappe.parse_json(selected) or []) if apply else set()
     overrides = frappe.parse_json(overrides) or {}
     day = getdate(valid_from or c.start_from)
-    counts = Counter(row.get(mapping["code"], "").strip() for row in rows)
+
+    def code_key(code):
+        return code.casefold() if people and c.ignore_case else code
+
+    counts = Counter(code_key(row.get(mapping["code"], "").strip()) for row in rows)
     results = []
     if apply:
         frappe.db.get_value(c.doctype, c.name, "name", for_update=True)
     for i, row in enumerate(rows):
         code = row.get(mapping["code"], "").strip()
         label = row.get(mapping.get("label"), "").strip()
+        employee_code = row.get(mapping.get("employee_code"), "").strip()
+        existing = None
         target = None
         values = {"connection": connection, "company": c.company}
         reason = "Ready"
-        if not code or counts[code] > 1:
+        if not code or counts[code_key(code)] > 1:
             reason = "Missing or duplicate code"
         elif master == "ESSL Device":
             values.update(serial_number=code, device_label=label or code, enabled=0)
@@ -136,21 +152,67 @@ def upload(
             ):
                 reason = "Existing"
         else:
-            target = overrides.get(str(i)) or employee(c, code, day, explicit=False)
+            matched = (
+                employee(c, employee_code, day, explicit=False)
+                if employee_code
+                else None
+            )
+            target = overrides.get(str(i)) or matched
             values.update(external_code=code, employee=target, valid_from=day)
-            if frappe.db.exists(
-                master, {"connection": connection, "external_code": code}
-            ):
-                reason = "Existing"
-            elif not target or not frappe.db.exists(
-                "Employee", {"name": target, "company": c.company, "status": "Active"}
-            ):
+            person = (
+                frappe.db.get_value(
+                    "Employee",
+                    {"name": target, "company": c.company, "status": "Active"},
+                    ["name", "attendance_device_id"],
+                    as_dict=True,
+                )
+                if target
+                else None
+            )
+            if matched and target != matched:
+                reason = "Conflict - Employee code matches another employee"
+            elif not person:
                 reason = "Select employee"
+            else:
+                existing = frappe.db.get_value(
+                    master,
+                    {
+                        "connection": connection,
+                        "external_code": code,
+                        "valid_from": day,
+                    },
+                    ["name", "employee", "external_code", "valid_until"],
+                    as_dict=True,
+                )
+                if existing and (
+                    existing.employee != target
+                    or existing.external_code != code
+                    or existing.valid_until
+                ):
+                    reason = "Conflict - review existing mapping"
+                elif (
+                    person.attendance_device_id and person.attendance_device_id != code
+                ):
+                    reason = (
+                        "Conflict - Employee already has another Attendance Device ID"
+                    )
+                elif frappe.db.exists(
+                    "Employee", {"attendance_device_id": code, "name": ["!=", target]}
+                ):
+                    reason = (
+                        "Conflict - Attendance Device ID belongs to another Employee"
+                    )
+                elif existing and person.attendance_device_id == code:
+                    reason = "Existing"
         if apply and i in selection and reason == "Ready":
             frappe.db.savepoint("master_row")
             try:
-                frappe.get_doc(dict(doctype=master, **values)).insert()
-                reason = "Created"
+                if existing:
+                    frappe.get_doc(master, existing.name).enroll_device_code()
+                    reason = "Updated"
+                else:
+                    frappe.get_doc(dict(doctype=master, **values)).insert()
+                    reason = "Created"
             except (
                 frappe.ValidationError,
                 frappe.DuplicateEntryError,
@@ -159,7 +221,14 @@ def upload(
                 frappe.db.rollback(save_point="master_row")
                 reason = "Conflict - review code and existing assignments"
         results.append(
-            dict(index=i, code=code, label=label, employee=target, reason=reason)
+            dict(
+                index=i,
+                employee_code=employee_code,
+                code=code,
+                label=label,
+                employee=target,
+                reason=reason,
+            )
         )
     if apply:
         from .sync import record, RUN
@@ -170,7 +239,7 @@ def upload(
             mode="Master Import",
             state="Succeeded",
             fetched=len(results),
-            imported=sum(r["reason"] == "Created" for r in results),
+            imported=sum(r["reason"] in ("Created", "Updated") for r in results),
             message=master,
         )
     return results
