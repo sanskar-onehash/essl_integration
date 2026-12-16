@@ -130,6 +130,20 @@ function esslUpload(list) {
                             label: __("Employee"),
                             fieldtype: "Link",
                             options: "Employee",
+                            change() {
+                              const row = this.grid_row || this.layout.grid_row;
+                              row.refresh_field("employee");
+                              if (
+                                rows[row.doc.index].reason !== "Select employee"
+                              )
+                                return;
+                              row.doc.include = row.doc.employee ? 1 : 0;
+                              row.doc.reason = row.doc.employee
+                                ? "Ready"
+                                : "Select employee";
+                              row.refresh_field("include");
+                              row.refresh_field("reason");
+                            },
                             get_query: () => ({
                               query: "essl_integration.masters.candidates",
                               filters: { connection },
