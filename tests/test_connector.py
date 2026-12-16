@@ -38,7 +38,7 @@ class ConnectorTests(unittest.TestCase):
     def test_blank_transaction_result(self):
         empty = response("")
         for raw, message in (
-            (empty, "punch data field is empty"),
+            (response("", "<invalid/>"), "Unexpected structure"),
             (response("", "a001\t2025-02-01 09:00:00"), "without a confirmed count"),
             (
                 empty.replace(b"<strDataList></strDataList>", b""),
@@ -53,6 +53,10 @@ class ConnectorTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(soap.SoapError, message):
                 soap.parse_response(raw)
+
+    def test_empty_device_window(self):
+        self.assertEqual(soap.parse_response(response("")), [])
+        self.assertEqual(soap.parse_response(response("  ", "\n")), [])
 
     def test_timezone(self):
         self.assertEqual(

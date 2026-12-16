@@ -113,7 +113,11 @@ def parse_response(raw):
         elif data.strip():
             detail = "punch data was returned without a confirmed count"
         else:
-            detail = "the punch data field is empty"
+            for field in ("GetTransactionsLogResult", "strDataList"):
+                elements = response.findall(f"{{{ESSL}}}{field}")
+                if len(elements) != 1 or len(elements[0]) or elements[0].attrib:
+                    raise SoapError("Unexpected structure in the empty eSSL response.")
+            return []
         raise SoapError(
             f"eSSL returned a blank transaction result and {detail}. The fetch position was preserved."
         )
